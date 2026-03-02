@@ -1,0 +1,1 @@
+-keep class com.crossfit.tracker.data.model.** { *; }
