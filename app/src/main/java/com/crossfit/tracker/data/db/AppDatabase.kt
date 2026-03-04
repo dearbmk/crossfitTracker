@@ -9,7 +9,7 @@ import com.crossfit.tracker.data.model.WodEntry
 
 @Database(
     entities = [WodEntry::class, PersonalRecord::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

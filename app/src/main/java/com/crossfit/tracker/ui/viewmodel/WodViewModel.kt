@@ -41,7 +41,9 @@ class WodViewModel(application: Application) : AndroidViewModel(application) {
         timeSeconds: Int?,
         rounds: Int?,
         reps: Int?,
-        notes: String
+        notes: String,
+        isRx: Boolean = true,
+        tags: String = ""
     ) {
         viewModelScope.launch {
             val wod = WodEntry(
@@ -51,7 +53,9 @@ class WodViewModel(application: Application) : AndroidViewModel(application) {
                 timeSeconds = timeSeconds,
                 rounds = rounds,
                 reps = reps,
-                notes = notes
+                notes = notes,
+                isRx = isRx,
+                tags = tags
             )
             repository.insertWod(wod)
             _saveSuccess.value = true

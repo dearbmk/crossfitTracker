@@ -22,5 +22,7 @@ data class WodEntry(
     val rounds: Int? = null,
     val reps: Int? = null,
     val notes: String = "",
-    val completed: Boolean = true
+    val completed: Boolean = true,
+    val isRx: Boolean = true,
+    val tags: String = ""
 )

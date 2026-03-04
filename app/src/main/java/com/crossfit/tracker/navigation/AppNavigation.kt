@@ -108,7 +108,10 @@ fun AppNavigation() {
                 )
             }
             composable(Screen.History.route) {
-                HistoryScreen(wodViewModel = wodViewModel)
+                HistoryScreen(
+                    onAddWod = { navController.navigate(Screen.AddWod.route) },
+                    wodViewModel = wodViewModel
+                )
             }
             composable(Screen.Pr.route) {
                 PrScreen(prViewModel = prViewModel)
