@@ -83,17 +83,7 @@ class TimerViewModel : ViewModel() {
     private fun startAmrap() {
         configSeconds = _targetMinutes.value * 60
         _remainingSeconds.value = configSeconds
-        _timerState.value = TimerState.RUNNING
-        timerJob = viewModelScope.launch {
-            while (_timerState.value == TimerState.RUNNING && _remainingSeconds.value > 0) {
-                delay(1000)
-                _remainingSeconds.value--
-                _elapsedSeconds.value++
-            }
-            if (_remainingSeconds.value == 0) {
-                _timerState.value = TimerState.FINISHED
-            }
-        }
+        launchCountdownJob()
     }
 
     private fun startEmom() {
@@ -121,6 +111,10 @@ class TimerViewModel : ViewModel() {
 
     private fun startCountdown(seconds: Int) {
         _remainingSeconds.value = seconds
+        launchCountdownJob()
+    }
+
+    private fun launchCountdownJob() {
         _timerState.value = TimerState.RUNNING
         timerJob = viewModelScope.launch {
             while (_timerState.value == TimerState.RUNNING && _remainingSeconds.value > 0) {
@@ -128,9 +122,7 @@ class TimerViewModel : ViewModel() {
                 _remainingSeconds.value--
                 _elapsedSeconds.value++
             }
-            if (_remainingSeconds.value == 0) {
-                _timerState.value = TimerState.FINISHED
-            }
+            if (_remainingSeconds.value == 0) _timerState.value = TimerState.FINISHED
         }
     }
 
@@ -145,20 +137,8 @@ class TimerViewModel : ViewModel() {
         if (_timerState.value != TimerState.PAUSED) return
         when (_timerMode.value) {
             TimerMode.FOR_TIME -> startCountUp()
-            TimerMode.AMRAP, TimerMode.COUNTDOWN -> resumeAmrapCountdown()
+            TimerMode.AMRAP, TimerMode.COUNTDOWN -> launchCountdownJob()
             TimerMode.EMOM -> resumeEmom()
-        }
-    }
-
-    private fun resumeAmrapCountdown() {
-        _timerState.value = TimerState.RUNNING
-        timerJob = viewModelScope.launch {
-            while (_timerState.value == TimerState.RUNNING && _remainingSeconds.value > 0) {
-                delay(1000)
-                _remainingSeconds.value--
-                _elapsedSeconds.value++
-            }
-            if (_remainingSeconds.value == 0) _timerState.value = TimerState.FINISHED
         }
     }
 
@@ -189,14 +169,6 @@ class TimerViewModel : ViewModel() {
         _elapsedSeconds.value = 0
         _remainingSeconds.value = 0
         _currentRound.value = 1
-    }
-
-    fun formatTime(totalSeconds: Int): String {
-        val h = totalSeconds / 3600
-        val m = (totalSeconds % 3600) / 60
-        val s = totalSeconds % 60
-        return if (h > 0) "%d:%02d:%02d".format(h, m, s)
-        else "%d:%02d".format(m, s)
     }
 
     override fun onCleared() {

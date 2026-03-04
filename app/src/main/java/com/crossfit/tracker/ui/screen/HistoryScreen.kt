@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossfit.tracker.data.model.WodEntry
 import com.crossfit.tracker.data.model.WodType
 import com.crossfit.tracker.ui.viewmodel.WodViewModel
+import com.crossfit.tracker.util.formatTime
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -237,7 +238,7 @@ fun HistoryWodCard(
             }
             // Result badge
             val resultText = when {
-                wod.timeSeconds != null -> wodViewModel.formatTime(wod.timeSeconds)
+                wod.timeSeconds != null -> formatTime(wod.timeSeconds)
                 wod.rounds != null -> "${wod.rounds}r+${wod.reps ?: 0}"
                 else -> null
             }

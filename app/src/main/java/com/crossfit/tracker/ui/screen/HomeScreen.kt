@@ -33,6 +33,7 @@ import com.crossfit.tracker.data.model.WodEntry
 import com.crossfit.tracker.data.model.WodType
 import com.crossfit.tracker.ui.viewmodel.PrViewModel
 import com.crossfit.tracker.ui.viewmodel.WodViewModel
+import com.crossfit.tracker.util.formatTime
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -494,7 +495,7 @@ private fun WodResultLabel(wod: WodEntry, wodViewModel: WodViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         val resultValue = when {
-            wod.timeSeconds != null -> wodViewModel.formatTime(wod.timeSeconds)
+            wod.timeSeconds != null -> formatTime(wod.timeSeconds)
             wod.rounds != null -> "${wod.rounds} rds + ${wod.reps ?: 0} reps"
             else -> "—"
         }

@@ -38,10 +38,12 @@ fun PrScreen(prViewModel: PrViewModel = viewModel()) {
     val allPrs by prViewModel.allPrs.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
 
-    val bestPrs = allPrs
-        .groupBy { it.exerciseName }
-        .mapNotNull { (_, records) -> records.maxByOrNull { it.weight } }
-        .sortedBy { it.exerciseName }
+    val groupedPrs = remember(allPrs) { allPrs.groupBy { it.exerciseName } }
+    val bestPrs = remember(groupedPrs) {
+        groupedPrs
+            .mapNotNull { (_, records) -> records.maxByOrNull { it.weight } }
+            .sortedBy { it.exerciseName }
+    }
 
     if (showAddDialog) {
         AddPrDialog(
@@ -131,7 +133,7 @@ fun PrScreen(prViewModel: PrViewModel = viewModel()) {
                 items(bestPrs, key = { it.exerciseName }) { pr ->
                     PrCard(
                         pr = pr,
-                        allRecords = allPrs.filter { it.exerciseName == pr.exerciseName },
+                        allRecords = groupedPrs[pr.exerciseName] ?: emptyList(),
                         onDelete = { prViewModel.deletePr(it) },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     )
@@ -348,7 +350,7 @@ private fun PrExpandedContent(
     Column(modifier = Modifier.padding(16.dp)) {
         PrWeightBarChart(sortedRecords = sortedRecords, pr = pr, maxWeight = maxWeight)
         Spacer(modifier = Modifier.height(12.dp))
-        sortedRecords.sortedByDescending { it.date }.forEach { record ->
+        sortedRecords.reversed().forEach { record ->
             PrRecordRow(record = record, pr = pr, dateFormat = dateFormat, onDelete = onDelete)
         }
     }

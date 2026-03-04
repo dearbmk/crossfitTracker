@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crossfit.tracker.ui.viewmodel.TimerMode
 import com.crossfit.tracker.ui.viewmodel.TimerState
 import com.crossfit.tracker.ui.viewmodel.TimerViewModel
+import com.crossfit.tracker.util.formatTime
 
 @Composable
 fun TimerScreen(timerViewModel: TimerViewModel = viewModel()) {
@@ -51,7 +52,8 @@ fun TimerScreen(timerViewModel: TimerViewModel = viewModel()) {
                 remainingSeconds = remainingSeconds,
                 currentRound = currentRound,
                 totalRounds = totalRounds,
-                targetMinutes = targetMinutes
+                targetMinutes = targetMinutes,
+                emomInterval = emomInterval
             ),
             timerViewModel = timerViewModel
         )
@@ -216,7 +218,8 @@ private data class TimerRunningState(
     val remainingSeconds: Int,
     val currentRound: Int,
     val totalRounds: Int,
-    val targetMinutes: Int
+    val targetMinutes: Int,
+    val emomInterval: Int
 )
 
 @Composable
@@ -230,7 +233,7 @@ private fun TimerRunningScreen(
     }
     val totalProgressSeconds = when (state.timerMode) {
         TimerMode.FOR_TIME, TimerMode.AMRAP, TimerMode.COUNTDOWN -> (state.targetMinutes * 60).coerceAtLeast(1)
-        TimerMode.EMOM -> timerViewModel.emomInterval.value.coerceAtLeast(1)
+        TimerMode.EMOM -> state.emomInterval.coerceAtLeast(1)
     }
     val progressFraction = when (state.timerMode) {
         TimerMode.FOR_TIME -> (state.elapsedSeconds.toFloat() / totalProgressSeconds).coerceIn(0f, 1f)
@@ -378,7 +381,7 @@ private fun TimerTimeColumn(
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
-            text = timerViewModel.formatTime(displaySeconds),
+            text = formatTime(displaySeconds),
             fontSize = 64.sp,
             fontWeight = FontWeight.Black,
             color = timeColor,
@@ -510,7 +513,7 @@ private fun TimerFinishedScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = timerViewModel.formatTime(elapsedSeconds),
+                        text = formatTime(elapsedSeconds),
                         fontSize = 56.sp,
                         fontWeight = FontWeight.Black,
                         color = MaterialTheme.colorScheme.primary,
